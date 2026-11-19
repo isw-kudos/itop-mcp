@@ -20,7 +20,7 @@ The iTop account must have the **REST Services User** profile. Ask an iTop admin
 
 LDAP accounts work: iTop checks the password with an LDAP bind. The password is then your domain password, so update the stored password when it changes (re-run step 2 below). After the first rejected login (iTop error code 1, or HTTP 401/403) the server stops calling iTop until it is restarted. This limits a stale password to one failed login. A missing REST Services User profile also returns code 1 and stops the server the same way. A write that the account's profiles do not allow also returns code 1, but it does not stop the server.
 
-The write tools need write rights on the object's class, for example **Support Agent** for UserRequest. iTop checks rights on the class named in the request, so the server first reads the object and then sends the write to its real class (UserRequest, Incident), not to the parent class Ticket.
+The write tools need write rights on the object's class, for example **Support Agent** for UserRequest. iTop checks rights on the class that the request's key searches, so the server first reads the object and then sends the write to its real class (UserRequest, Incident), not to the parent class Ticket. Because of this read, `itop_update` and `itop_add_log` also need read rights on the class you give.
 
 ## Setup
 

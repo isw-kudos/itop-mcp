@@ -43,7 +43,7 @@ export class ItopKeyResolutionError extends Error {
     super(
       matchCount === 0
         ? `No ${className} object matches the key.`
-        : `The key matches ${matchCount} ${className} objects. Give a key that matches one object.`,
+        : `The key matches more than one ${className} object. Give a key that matches one object.`,
     );
     this.name = "ItopKeyResolutionError";
   }
@@ -167,11 +167,18 @@ export function createObject(
   });
 }
 
-// iTop checks write rights on the class named in the request, and profiles grant them on
+// iTop checks write rights on the class that the key searches, and profiles grant them on
 // leaf classes such as UserRequest. A write sent to a parent class such as Ticket is refused,
 // so look the object up and send the write to its real class.
 async function findOneObject(className: string, key: ObjectKey) {
-  const matches = await getObjects(className, key, "friendlyname");
+  // Two results are enough to tell one match from many.
+  const matches = await callItop({
+    operation: "core/get",
+    class: className,
+    key,
+    output_fields: "friendlyname",
+    limit: 2,
+  });
   const [match] = matches;
   if (!match || matches.length > 1) {
     throw new ItopKeyResolutionError(className, matches.length);

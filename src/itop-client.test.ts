@@ -75,6 +75,7 @@ test("updateObject sends the write to the object's real class", async () => {
     class: "Ticket",
     key: { ref: "R-015307" },
     output_fields: "friendlyname",
+    limit: 2,
   });
   assert.equal(sentOperations[1]?.operation, "core/update");
   assert.equal(sentOperations[1]?.class, "UserRequest");
