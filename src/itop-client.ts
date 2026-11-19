@@ -35,6 +35,20 @@ export class ItopLoginBlockedError extends Error {
   }
 }
 
+export class ItopKeyResolutionError extends Error {
+  constructor(
+    public readonly className: string,
+    public readonly matchCount: number,
+  ) {
+    super(
+      matchCount === 0
+        ? `No ${className} object matches the key.`
+        : `The key matches ${matchCount} ${className} objects. Give a key that matches one object.`,
+    );
+    this.name = "ItopKeyResolutionError";
+  }
+}
+
 /** iTop resolves a key as an object id, an OQL query, or a field-match criteria object. */
 export const zObjectKey = z.union([
   z.int().positive(),
@@ -116,7 +130,9 @@ async function sendToItop(
   const parsed = zItopResponse.parse(await response.json());
   if (parsed.code !== 0) {
     const error = new ItopApiError(parsed.code, parsed.message ?? "no message");
-    if (parsed.code === UNAUTHORIZED_CODE) {
+    // rest.php rejects a login before any operation runs, so that reply has no "objects" key.
+    // An operation the profile does not allow also returns code 1, but with "objects": null.
+    if (parsed.code === UNAUTHORIZED_CODE && parsed.objects === undefined) {
       loginRejection = error;
     }
     throw error;
@@ -151,17 +167,30 @@ export function createObject(
   });
 }
 
-export function updateObject(
+// iTop checks write rights on the class named in the request, and profiles grant them on
+// leaf classes such as UserRequest. A write sent to a parent class such as Ticket is refused,
+// so look the object up and send the write to its real class.
+async function findOneObject(className: string, key: ObjectKey) {
+  const matches = await getObjects(className, key, "friendlyname");
+  const [match] = matches;
+  if (!match || matches.length > 1) {
+    throw new ItopKeyResolutionError(className, matches.length);
+  }
+  return match;
+}
+
+export async function updateObject(
   className: string,
   key: ObjectKey,
   fields: FieldValues,
   outputFields: string,
 ) {
+  const target = await findOneObject(className, key);
   return callItop({
     operation: "core/update",
     comment: CHANGE_COMMENT,
-    class: className,
-    key,
+    class: target.class,
+    key: target.key,
     fields,
     output_fields: outputFields,
   });
