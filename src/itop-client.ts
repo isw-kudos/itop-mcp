@@ -29,7 +29,7 @@ export class ItopApiError extends Error {
 export class ItopLoginBlockedError extends Error {
   constructor(public readonly rejection: ItopApiError | ItopHttpError) {
     super(
-      `Not calling iTop: an earlier call was rejected (${rejection.message}). Fix the password in the Keychain or the account's REST Services User profile, then restart the MCP server.`,
+      `Not calling iTop: an earlier call was rejected (${rejection.message}). Fix the stored password (re-run set-password) or the account's REST Services User profile, then restart the MCP server.`,
     );
     this.name = "ItopLoginBlockedError";
   }
