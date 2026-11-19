@@ -1,9 +1,18 @@
 #!/usr/bin/env node
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 
-import { registerTools } from "./tools.js";
-
-const server = new McpServer({ name: "itop", version: "0.1.0" });
-registerTools(server);
-await server.connect(new StdioServerTransport());
+// Dynamic imports so `set-password` does not load config.ts, which reads the keystore at import.
+const command = process.argv[2];
+try {
+  if (command === "set-password") {
+    const { runSetPassword } = await import("./set-password.js");
+    await runSetPassword();
+  } else {
+    const { startServer } = await import("./server.js");
+    await startServer();
+  }
+} catch (error) {
+  process.stderr.write(
+    `${error instanceof Error ? error.message : String(error)}\n`,
+  );
+  process.exit(1);
+}

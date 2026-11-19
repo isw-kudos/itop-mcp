@@ -18,7 +18,7 @@ A stdio MCP server for the ISW iTop service desk (iTop 2.7.1). It calls the iTop
 
 The iTop account must have the **REST Services User** profile. Ask an iTop administrator to add it: Admin Tools > User Accounts > open the user > Modify > Profiles > add **REST Services User**. See the iTop docs: [REST/JSON services](https://www.itophub.io/wiki/page?id=2_7_0:advancedtopics:rest_json) and [user accounts and profiles](https://www.itophub.io/wiki/page?id=2_7_0:admin:managing_user_accounts).
 
-LDAP accounts work: iTop checks the password with an LDAP bind. The password is then your domain password, so update the Keychain item when it changes (`security add-generic-password -U -s itop-mcp -a <itop-login> -w`). After the first rejected login (iTop error code 1, or HTTP 401/403) the server stops calling iTop until it is restarted. This limits a stale password to one failed login. A missing REST Services User profile also returns code 1 and stops the server the same way.
+LDAP accounts work: iTop checks the password with an LDAP bind. The password is then your domain password, so update the stored password when it changes (re-run step 2 below). After the first rejected login (iTop error code 1, or HTTP 401/403) the server stops calling iTop until it is restarted. This limits a stale password to one failed login. A missing REST Services User profile also returns code 1 and stops the server the same way.
 
 ## Setup
 
@@ -28,11 +28,15 @@ LDAP accounts work: iTop checks the password with an LDAP bind. The password is 
    pnpm install && pnpm build
    ```
 
-2. Store the password in the macOS Keychain:
+2. Store the password in the OS keystore. One command, same on macOS, Windows and Linux (prompts for the password, nothing is echoed):
 
    ```bash
-   security add-generic-password -s itop-mcp -a <itop-login> -w
+   node dist/index.js set-password <itop-login>
    ```
+
+   The password goes into the macOS Keychain, Windows Credential Manager, or the Linux Secret Service, under the service name `itop-mcp`. On Linux this needs a running Secret Service provider (GNOME Keyring or KWallet). Re-run this command to change the stored password.
+
+   On macOS, store the password with this command even if an entry already exists from an older `security add-generic-password` call: a Keychain item created by the `security` tool can trigger an access prompt when `node` first reads it, which stalls a headless launch. Storing it through `set-password` grants `node` access up front.
 
 3. Register the server with Claude Code:
 
@@ -40,7 +44,13 @@ LDAP accounts work: iTop checks the password with an LDAP bind. The password is 
    claude mcp add itop --scope user -e ITOP_URL=https://servicedesk.isw.net.au -e ITOP_USER=<itop-login> -- node /absolute/path/to/itop-mcp/dist/index.js
    ```
 
-See `.env.example` for all settings.
+To store the password without an interactive prompt (for example in a script), pipe it in — mind your shell history:
+
+```bash
+printf '%s' "$ITOP_PW" | node dist/index.js set-password <itop-login>
+```
+
+`ITOP_PASSWORD` in the environment overrides the keystore if set. See `.env.example` for all settings.
 
 ## Development
 

@@ -4,9 +4,11 @@ Stdio MCP server that exposes the ISW iTop 2.7.1 service desk REST API (`/webser
 
 | Path                 | Purpose                                                                                       |
 | -------------------- | --------------------------------------------------------------------------------------------- |
-| `src/config.ts`      | Parses env once at startup; password from env or macOS Keychain                               |
+| `src/config.ts`      | Parses env once at startup; password from env or the OS keystore                              |
+| `src/keyring.ts`     | OS keystore access (macOS/Windows/Linux) via `@napi-rs/keyring`                               |
 | `src/itop-client.ts` | REST calls (`core/get`, `core/create`, `core/update`, `core/apply_stimulus`) and typed errors |
 | `src/tools.ts`       | MCP tool definitions; inputs validated with Zod                                               |
+| `src/index.ts`       | Entry point: `set-password` command, else starts the server (`src/server.ts`)                 |
 
 Commands: `pnpm build`, `pnpm typecheck`, `pnpm lint`, `pnpm format`. Setup and access requirements: `README.md`.
 
