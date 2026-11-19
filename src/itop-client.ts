@@ -26,6 +26,15 @@ export class ItopApiError extends Error {
   }
 }
 
+export class ItopLoginBlockedError extends Error {
+  constructor(public readonly rejection: ItopApiError) {
+    super(
+      `Not calling iTop: an earlier call was rejected (${rejection.message}). Fix the password in the Keychain or the account's REST Services User profile, then restart the MCP server.`,
+    );
+    this.name = "ItopLoginBlockedError";
+  }
+}
+
 /** iTop resolves a key as an object id, an OQL query, or a field-match criteria object. */
 export const zObjectKey = z.union([
   z.int().positive(),
@@ -52,9 +61,18 @@ const zItopResponse = z.object({
 
 export type ItopObject = z.infer<typeof zItopObject>;
 
+const UNAUTHORIZED_CODE = 1;
+
+// For an LDAP account every rejected call is a failed directory bind, so retries
+// with a stale password can lock the domain account. Stop at the first rejection.
+let loginRejection: ItopApiError | undefined;
+
 async function callItop(
   operation: Record<string, unknown>,
 ): Promise<ItopObject[]> {
+  if (loginRejection) {
+    throw new ItopLoginBlockedError(loginRejection);
+  }
   const body = new URLSearchParams({
     version: REST_API_VERSION,
     auth_user: config.user,
@@ -81,7 +99,11 @@ async function callItop(
   }
   const parsed = zItopResponse.parse(await response.json());
   if (parsed.code !== 0) {
-    throw new ItopApiError(parsed.code, parsed.message ?? "no message");
+    const error = new ItopApiError(parsed.code, parsed.message ?? "no message");
+    if (parsed.code === UNAUTHORIZED_CODE) {
+      loginRejection = error;
+    }
+    throw error;
   }
   return Object.values(parsed.objects ?? {});
 }
