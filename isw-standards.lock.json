@@ -1,0 +1,40 @@
+{
+  "name": "agent-standards",
+  "version": "0.2.0",
+  "schema": 1,
+  "source": {
+    "repo": "isw-kudos/agent-standards",
+    "path": "/Users/shattrell/Library/Application Support/Claude/local-agent-mode-sessions/ace61dac-7f0c-4e6f-8741-336ca8e1f742/155ba88b-7d0e-4170-802a-7cde2e63e818/rpm/plugin_01QaXLYBbi8UTLyCduAy7HC1"
+  },
+  "importedAt": "2026-11-19T02:48:53Z",
+  "agents": [
+    "claude"
+  ],
+  "modules": [
+    {
+      "id": "agent-workflow",
+      "version": "0.2.0"
+    },
+    {
+      "id": "universal-code",
+      "version": "0.2.0"
+    },
+    {
+      "id": "code-minimalism",
+      "version": "0.2.0"
+    },
+    {
+      "id": "stack-typescript",
+      "version": "0.2.0"
+    },
+    {
+      "id": "hooks-biome",
+      "version": "0.2.0"
+    },
+    {
+      "id": "ci-github",
+      "version": "0.2.0"
+    }
+  ],
+  "exclude": []
+}

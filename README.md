@@ -1,0 +1,49 @@
+# itop-mcp
+
+A stdio MCP server for the ISW iTop service desk (iTop 2.7.1). It calls the iTop REST API at `/webservices/rest.php`.
+
+## Tools
+
+| Tool                       | Writes | What it does                                                   |
+| -------------------------- | ------ | -------------------------------------------------------------- |
+| `itop_my_tickets`          | no     | Open tickets where you are the agent or the caller             |
+| `itop_get_ticket`          | no     | One ticket by ref (`R-000123`) or id, with all fields and logs |
+| `itop_search`              | no     | Any OQL query, with chosen output fields                       |
+| `itop_add_log`             | append | Add a private (default) or public log entry                    |
+| `itop_apply_stimulus`      | yes    | Assign, resolve, close, reopen and other lifecycle steps       |
+| `itop_create_user_request` | yes    | Create a UserRequest                                           |
+| `itop_update`              | yes    | Set fields on any object                                       |
+
+## Access
+
+The iTop account must have the **REST Services User** profile. Ask an iTop administrator to add it.
+
+## Setup
+
+1. Build:
+
+   ```bash
+   pnpm install && pnpm build
+   ```
+
+2. Store the password in the macOS Keychain:
+
+   ```bash
+   security add-generic-password -s itop-mcp -a <itop-login> -w
+   ```
+
+3. Register the server with Claude Code:
+
+   ```bash
+   claude mcp add itop --scope user -e ITOP_URL=https://servicedesk.isw.net.au -e ITOP_USER=<itop-login> -- node /absolute/path/to/itop-mcp/dist/index.js
+   ```
+
+See `.env.example` for all settings.
+
+## Development
+
+```bash
+pnpm typecheck
+pnpm lint
+pnpm format
+```

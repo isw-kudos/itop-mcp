@@ -1,0 +1,77 @@
+# Correctness lint of GitHub Actions workflows (actionlint).
+#
+# The security audit (zizmor.yml) is not a parser. actionlint checks what it
+# does not: YAML and workflow-schema validity, expression syntax, which
+# contexts are available where, action input names, needs/outputs references,
+# and shellcheck on every run: block. Example: `${{ runner.temp }}` in a
+# job-level env: block is "secure", but the runner context only exists inside
+# steps, so GitHub cannot parse the workflow at all and it silently stops
+# running on the default branch. actionlint fails the PR in a second.
+# See .claude/rules/workflow-security.md.
+#
+# Runs the actionlint-py PyPI wheel (bundles the Go binary) with pipx, which
+# ubuntu-latest ships: no Go toolchain, no Docker, no third-party action to
+# allow-list. shellcheck comes from the shellcheck-py wheel injected into the
+# same venv, pinned to the version the pre-commit hook uses rather than
+# whatever the runner image ships, so run: blocks are checked identically in
+# CI and locally.
+#
+# Expects .github/actionlint-matcher.json (the upstream problem matcher from
+# https://github.com/rhysd/actionlint/blob/main/.github/actionlint-matcher.json)
+# so findings appear as inline PR annotations.
+name: Workflow Lint (actionlint)
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/**"
+      - ".github/actions/**"
+      - ".github/actionlint.yaml"
+      - ".github/actionlint-matcher.json"
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/**"
+      - ".github/actions/**"
+      - ".github/actionlint.yaml"
+      - ".github/actionlint-matcher.json"
+  workflow_dispatch:
+
+permissions: {}
+
+# Pushes to main get a unique group per run so every commit on main completes;
+# PR runs share a group per ref so a new push cancels the stale run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'push' && github.run_id || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  actionlint:
+    name: Lint workflows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read # checkout the repo
+    steps:
+      - name: Checkout
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+
+      - name: Run actionlint
+        env:
+          # actionlint-py version (<actionlint>.<package build>) and the
+          # shellcheck-py wheel used for run: blocks. Tracked by the actionlint
+          # and shellcheck-py regex managers in renovate.json together with the
+          # pre-commit rev; do not track "latest".
+          ACTIONLINT_VERSION: 1.7.12.25
+          SHELLCHECK_VERSION: 0.11.0.1
+        run: |
+          pipx install "actionlint-py==$ACTIONLINT_VERSION"
+          pipx inject --include-apps actionlint-py "shellcheck-py==$SHELLCHECK_VERSION"
+          BIN=$(pipx environment --value PIPX_BIN_DIR)
+          # actionlint silently disables the shellcheck rule if the binary is
+          # missing, so fail loudly here rather than pass run: blocks unchecked.
+          "$BIN/shellcheck" --version
+          echo "::add-matcher::.github/actionlint-matcher.json"
+          "$BIN/actionlint" -color -shellcheck "$BIN/shellcheck"

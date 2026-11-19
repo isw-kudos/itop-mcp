@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+.env.local
+
+# Claude Code local state (rules/skills committed; local config excluded)
+.claude/settings.local.json
+.claude/projects/
+.claude/todos/
+.claude/*.jsonl
+.claude/cache/

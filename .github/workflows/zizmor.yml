@@ -1,0 +1,71 @@
+# Static security analysis of GitHub Actions workflows (zizmor).
+#
+# Audits every .github/** change and fails the job on findings: unpinned
+# actions, script injection, dangerous pull_request_target, excessive
+# permissions, secrets: inherit, artifact/cache issues, self-hosted exposure.
+# See .claude/rules/workflow-security.md.
+#
+# advanced-security: false + annotations: true -> inline PR annotations and a
+# failing job, instead of SARIF upload (which needs GitHub Advanced Security
+# on a private repo). Both inputs are required: annotations defaults to false.
+name: Workflow Security (zizmor)
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/**"
+      - ".github/actions/**"
+      - ".github/zizmor.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/**"
+      - ".github/actions/**"
+      - ".github/zizmor.yml"
+  workflow_dispatch:
+
+permissions: {}
+
+# Pushes to main get a unique group per run so every commit on main completes;
+# PR runs share a group per ref so a new push cancels the stale run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'push' && github.run_id || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  zizmor:
+    name: Audit workflows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read # checkout the repo
+      actions: read # zizmor online audits read workflow/action metadata
+    steps:
+      - name: Checkout
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+
+      # If workflows reference actions/reusable workflows in PRIVATE repos,
+      # zizmor's online audits abort fatally ("no audit was performed") because
+      # the default GITHUB_TOKEN can't read them. Mint a read-only GitHub App
+      # token scoped to exactly those repos and pass it as `token:` below:
+      #
+      # - name: Generate App Token
+      #   uses: actions/create-github-app-token@<sha> # vX.Y.Z
+      #   id: app_token
+      #   with:
+      #     app-id: ${{ vars.CI_APP_ID }}
+      #     private-key: ${{ secrets.CI_APP_PRIVATE_KEY }}
+      #     owner: <org>
+      #     repositories: <private-repo-1>,<private-repo-2>
+      #     permission-contents: read
+
+      - name: Run zizmor
+        uses: zizmorcore/zizmor-action@3dc1ecc9bcb9e94e9b2c709687979e1298497054 # v0.6.2
+        with:
+          version: 1.29.0 # pin the CLI; do not track "latest"
+          advanced-security: false # no GHAS/SARIF upload
+          annotations: true # inline annotations + fail CI (needs advanced-security: false)
+          persona: regular
+          # token: ${{ steps.app_token.outputs.token }}
