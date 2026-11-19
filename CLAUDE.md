@@ -2,11 +2,11 @@
 
 Stdio MCP server that exposes the ISW iTop 2.7.1 service desk REST API (`/webservices/rest.php`) as Claude tools. Single package, TypeScript, no database, runs locally.
 
-| Path | Purpose |
-| --- | --- |
-| `src/config.ts` | Parses env once at startup; password from env or macOS Keychain |
+| Path                 | Purpose                                                                                       |
+| -------------------- | --------------------------------------------------------------------------------------------- |
+| `src/config.ts`      | Parses env once at startup; password from env or macOS Keychain                               |
 | `src/itop-client.ts` | REST calls (`core/get`, `core/create`, `core/update`, `core/apply_stimulus`) and typed errors |
-| `src/tools.ts` | MCP tool definitions; inputs validated with Zod |
+| `src/tools.ts`       | MCP tool definitions; inputs validated with Zod                                               |
 
 Commands: `pnpm build`, `pnpm typecheck`, `pnpm lint`, `pnpm format`. Setup and access requirements: `README.md`.
 
