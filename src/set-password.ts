@@ -6,7 +6,7 @@ import { KEYCHAIN_SERVICE, storePassword } from "./keyring.js";
 async function readPiped(): Promise<string> {
   const chunks: Buffer[] = [];
   for await (const chunk of process.stdin) {
-    chunks.push(chunk as Buffer);
+    chunks.push(chunk);
   }
   return Buffer.concat(chunks)
     .toString("utf8")
@@ -22,8 +22,13 @@ async function readHidden(prompt: string): Promise<string> {
     output: muted,
     terminal: true,
   });
+  rl.on("SIGINT", () => rl.close());
   try {
-    return await new Promise<string>((resolve) => rl.question("", resolve));
+    return await new Promise<string>((resolve, reject) => {
+      rl.question("", resolve);
+      // Ctrl-C / Ctrl-D close the stream without an answer.
+      rl.on("close", () => reject(new Error("Cancelled; nothing was stored.")));
+    });
   } finally {
     rl.close();
     process.stderr.write("\n");
@@ -32,7 +37,7 @@ async function readHidden(prompt: string): Promise<string> {
 
 export async function runSetPassword(): Promise<void> {
   const account = process.argv[3] ?? process.env.ITOP_USER;
-  if (!account) {
+  if (!account || account.startsWith("-")) {
     throw new Error(
       "Usage: itop-mcp set-password <itop-login>  (or set ITOP_USER in the environment)",
     );

@@ -28,7 +28,7 @@ function resolvePassword(account: string): string {
   }
   if (!stored) {
     throw new ConfigError(
-      `No password stored for "${account}" (service "${KEYCHAIN_SERVICE}"). Store one with: itop-mcp set-password`,
+      `No password stored for "${account}" (service "${KEYCHAIN_SERVICE}"). Store one with: node ${process.argv[1]} set-password "${account}"`,
     );
   }
   return stored;

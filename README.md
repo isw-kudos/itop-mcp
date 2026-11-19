@@ -36,6 +36,8 @@ LDAP accounts work: iTop checks the password with an LDAP bind. The password is 
 
    The password goes into the macOS Keychain, Windows Credential Manager, or the Linux Secret Service, under the service name `itop-mcp`. On Linux this needs a running Secret Service provider (GNOME Keyring or KWallet). Re-run this command to change the stored password.
 
+   On macOS, store the password with this command even if an entry already exists from an older `security add-generic-password` call: a Keychain item created by the `security` tool can trigger an access prompt when `node` first reads it, which stalls a headless launch. Storing it through `set-password` grants `node` access up front.
+
 3. Register the server with Claude Code:
 
    ```bash
