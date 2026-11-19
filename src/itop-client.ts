@@ -27,7 +27,7 @@ export class ItopApiError extends Error {
 }
 
 export class ItopLoginBlockedError extends Error {
-  constructor(public readonly rejection: ItopApiError) {
+  constructor(public readonly rejection: ItopApiError | ItopHttpError) {
     super(
       `Not calling iTop: an earlier call was rejected (${rejection.message}). Fix the password in the Keychain or the account's REST Services User profile, then restart the MCP server.`,
     );
@@ -62,12 +62,24 @@ const zItopResponse = z.object({
 export type ItopObject = z.infer<typeof zItopObject>;
 
 const UNAUTHORIZED_CODE = 1;
+const LOGIN_REJECTED_HTTP_STATUSES = new Set([401, 403]);
 
 // For an LDAP account every rejected call is a failed directory bind, so retries
 // with a stale password can lock the domain account. Stop at the first rejection.
-let loginRejection: ItopApiError | undefined;
+let loginRejection: ItopApiError | ItopHttpError | undefined;
 
-async function callItop(
+// One call at a time, so a call queued behind a rejected one sees the latch
+// instead of sending the same bad password in parallel.
+let previousCall: Promise<unknown> = Promise.resolve();
+
+function callItop(operation: Record<string, unknown>): Promise<ItopObject[]> {
+  const call = previousCall.then(() => sendToItop(operation));
+  // The caller still receives the rejection from `call`; the queue only needs to know it settled.
+  previousCall = call.catch(() => undefined);
+  return call;
+}
+
+async function sendToItop(
   operation: Record<string, unknown>,
 ): Promise<ItopObject[]> {
   if (loginRejection) {
@@ -85,10 +97,14 @@ async function callItop(
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
   if (!response.ok) {
-    throw new ItopHttpError(
+    const error = new ItopHttpError(
       response.status,
       `iTop returned HTTP ${response.status}`,
     );
+    if (LOGIN_REJECTED_HTTP_STATUSES.has(response.status)) {
+      loginRejection = error;
+    }
+    throw error;
   }
   // A bad password comes back as JSON code 1, but an SSO redirect or a proxy page arrives as HTML with HTTP 200.
   if (!response.headers.get("content-type")?.includes("json")) {

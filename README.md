@@ -18,7 +18,7 @@ A stdio MCP server for the ISW iTop service desk (iTop 2.7.1). It calls the iTop
 
 The iTop account must have the **REST Services User** profile. Ask an iTop administrator to add it: Admin Tools > User Accounts > open the user > Modify > Profiles > add **REST Services User**. See the iTop docs: [REST/JSON services](https://www.itophub.io/wiki/page?id=2_7_0:advancedtopics:rest_json) and [user accounts and profiles](https://www.itophub.io/wiki/page?id=2_7_0:admin:managing_user_accounts).
 
-LDAP accounts work: iTop checks the password with an LDAP bind. The password is then your domain password, so update the Keychain item when it changes (`security add-generic-password -U ...`). After the first rejected login the server stops calling iTop until it is restarted, so a stale password does not lock the domain account.
+LDAP accounts work: iTop checks the password with an LDAP bind. The password is then your domain password, so update the Keychain item when it changes (`security add-generic-password -U -s itop-mcp -a <itop-login> -w`). After the first rejected login (iTop error code 1, or HTTP 401/403) the server stops calling iTop until it is restarted. This limits a stale password to one failed login. A missing REST Services User profile also returns code 1 and stops the server the same way.
 
 ## Setup
 
