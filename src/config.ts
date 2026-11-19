@@ -1,8 +1,6 @@
-import { execFileSync } from "node:child_process";
-
 import { z } from "zod";
 
-const KEYCHAIN_SERVICE = "itop-mcp";
+import { KEYCHAIN_SERVICE, readStoredPassword } from "./keyring.js";
 
 export class ConfigError extends Error {
   constructor(message: string) {
@@ -17,19 +15,23 @@ const zEnv = z.object({
   ITOP_PASSWORD: z.string().min(1).optional(),
 });
 
-// Keychain lookup keeps the password out of MCP config files, which are plain JSON on disk.
-function readKeychainPassword(account: string): string {
+// The OS keystore keeps the password out of MCP config files, which are plain JSON on disk.
+function resolvePassword(account: string): string {
+  let stored: string | null;
   try {
-    return execFileSync(
-      "security",
-      ["find-generic-password", "-s", KEYCHAIN_SERVICE, "-a", account, "-w"],
-      { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] },
-    ).trim();
-  } catch {
+    stored = readStoredPassword(account);
+  } catch (cause) {
+    const reason = cause instanceof Error ? cause.message : String(cause);
     throw new ConfigError(
-      `ITOP_PASSWORD is not set and no Keychain item was found (service "${KEYCHAIN_SERVICE}", account "${account}").`,
+      `Could not read the OS keystore for "${account}" (service "${KEYCHAIN_SERVICE}"): ${reason}`,
     );
   }
+  if (!stored) {
+    throw new ConfigError(
+      `No password stored for "${account}" (service "${KEYCHAIN_SERVICE}"). Store one with: itop-mcp set-password`,
+    );
+  }
+  return stored;
 }
 
 const env = zEnv.parse(process.env);
@@ -40,5 +42,5 @@ export const config = Object.freeze({
     `${env.ITOP_URL.replace(/\/+$/, "")}/`,
   ).toString(),
   user: env.ITOP_USER,
-  password: env.ITOP_PASSWORD ?? readKeychainPassword(env.ITOP_USER),
+  password: env.ITOP_PASSWORD ?? resolvePassword(env.ITOP_USER),
 });
