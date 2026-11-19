@@ -7,9 +7,7 @@
     "path": "/Users/shattrell/Library/Application Support/Claude/local-agent-mode-sessions/ace61dac-7f0c-4e6f-8741-336ca8e1f742/155ba88b-7d0e-4170-802a-7cde2e63e818/rpm/plugin_01QaXLYBbi8UTLyCduAy7HC1"
   },
   "importedAt": "2026-11-19T02:48:53Z",
-  "agents": [
-    "claude"
-  ],
+  "agents": ["claude"],
   "modules": [
     {
       "id": "agent-workflow",

@@ -22,7 +22,6 @@ on:
     # paths-ignore:
     #   - "**/*.md"
     #   - "docs/**"
-
 # Cancel a superseded review when the PR is pushed again.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
