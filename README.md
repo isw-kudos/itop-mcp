@@ -22,7 +22,17 @@ LDAP accounts work: iTop checks the password with an LDAP bind. The password is 
 
 The write tools need write rights on the object's class, for example **Support Agent** for UserRequest. iTop checks rights on the class that the request's key searches, so the server first reads the object and then sends the write to its real class (UserRequest, Incident), not to the parent class Ticket. Because of this read, `itop_update` and `itop_add_log` also need read rights on the class you give.
 
-## Setup
+## Claude Desktop (Chat and Cowork)
+
+Claude Desktop does not read Claude Code's MCP config. Install the server there as a Desktop extension:
+
+1. Download `itop.mcpb` from the [latest release](https://github.com/isw-kudos/itop-mcp/releases/latest), or build it with `pnpm install && pnpm pack:mcpb` (output: `build/itop.mcpb`).
+2. Double-click `itop.mcpb`, or drag it onto Claude Desktop > Settings > Extensions.
+3. Enter your iTop login and password. The URL defaults to `https://servicedesk.isw.net.au`.
+
+Desktop runs the extension with its built-in Node.js, so no other install is needed. The extension takes the password from Desktop's settings, not from the OS keystore. To change the password, open Settings > Extensions > iTop service desk. To update, install the `.mcpb` from a newer release.
+
+## Setup (Claude Code)
 
 1. Build:
 
@@ -61,4 +71,7 @@ pnpm typecheck
 pnpm lint
 pnpm test
 pnpm format
+pnpm pack:mcpb
 ```
+
+Releases are automatic. PRs are squash-merged, so each PR title must be a Conventional Commit (`feat: ...`, `fix: ...`). release-please keeps a release PR open on `main`. Merging it bumps the version, writes `CHANGELOG.md`, and creates the tag and GitHub release. The release workflow then attaches `itop.mcpb` to that release.

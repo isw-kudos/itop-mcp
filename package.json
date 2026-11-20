@@ -8,7 +8,8 @@
     "lint": "biome check .",
     "format": "biome check --write .",
     "start": "node dist/index.js",
-    "test": "tsc && node --test \"dist/**/*.test.js\""
+    "test": "tsc && node --test \"dist/**/*.test.js\"",
+    "pack:mcpb": "pnpm build && sh scripts/pack-mcpb.sh"
   },
   "license": "UNLICENSED",
   "devEngines": {
@@ -26,6 +27,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@anthropic-ai/mcpb": "2.1.2",
     "@biomejs/biome": "^2.6.8",
     "@types/node": "^26.6.6",
     "typescript": "^7.0.2"

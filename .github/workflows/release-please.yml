@@ -1,0 +1,45 @@
+name: Release Please
+
+# Keeps one release PR open from the Conventional Commits on main. Merging it
+# bumps package.json and src/server.ts, writes CHANGELOG.md, tags the commit
+# vX.Y.Z and creates the GitHub Release. The tag push then runs release.yml,
+# which attaches itop.mcpb to that release.
+#
+# Runs as the org's HUDDO_DEVOPS GitHub App, not GITHUB_TOKEN: GITHUB_TOKEN may
+# not open PRs, and GitHub suppresses workflow runs for tags it creates, so
+# release.yml would never run.
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+# Serialise release runs; never cancel one mid-tag.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  release-please:
+    name: Release Please
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate App token
+        id: app-token
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          client-id: ${{ vars.HUDDO_DEVOPS_GITHUB_APP_ID }}
+          private-key: ${{ secrets.HUDDO_DEVOPS_GITHUB_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write # release commit, tag, GitHub Release
+          permission-issues: write # release-please manages the autorelease:* labels
+          permission-pull-requests: write # the release PR
+
+      - name: Run release-please
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        with:
+          token: ${{ steps.app-token.outputs.token }}
