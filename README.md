@@ -74,4 +74,4 @@ pnpm format
 pnpm pack:mcpb
 ```
 
-To release, set `version` in `package.json`, merge, then push a matching tag (`v0.2.0`). The release workflow builds `itop.mcpb` and attaches it to a GitHub release.
+Releases are automatic. PRs are squash-merged, so each PR title must be a Conventional Commit (`feat: ...`, `fix: ...`). release-please keeps a release PR open on `main`. Merging it bumps the version, writes `CHANGELOG.md`, and creates the tag and GitHub release. The release workflow then attaches `itop.mcpb` to that release.

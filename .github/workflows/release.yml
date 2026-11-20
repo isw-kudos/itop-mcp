@@ -1,5 +1,8 @@
 name: Release
 
+# release-please creates the tag and the GitHub Release; this attaches the
+# Claude Desktop extension to it.
+
 on:
   push:
     tags: ["v*"]
@@ -11,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      contents: write # create the release and upload itop.mcpb
+      contents: write # upload itop.mcpb to the release
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -31,7 +34,7 @@ jobs:
           fi
       - run: pnpm install --frozen-lockfile
       - run: pnpm pack:mcpb
-      - name: Publish the release
+      - name: Attach itop.mcpb to the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" build/itop.mcpb --repo "$GITHUB_REPOSITORY" --generate-notes
+        run: gh release upload "$GITHUB_REF_NAME" build/itop.mcpb --repo "$GITHUB_REPOSITORY" --clobber

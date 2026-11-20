@@ -46,8 +46,9 @@ Linux, and the Linux-only keyring binary in it is never loaded.
   `entry_point: "dist/index.js"`, `user_config` keys `itop_url` (default
   `https://servicedesk.isw.net.au`), `itop_user`, `itop_password` (sensitive).
 - `pnpm pack:mcpb` → `build/itop.mcpb`.
-- Release: pushing a `v*` tag runs `.github/workflows/release.yml`, which attaches
-  `itop.mcpb` to a GitHub release.
+- Release: release-please (`.github/workflows/release-please.yml`) opens a release
+  PR; merging it tags `vX.Y.Z` and creates the GitHub release. The tag runs
+  `.github/workflows/release.yml`, which attaches `itop.mcpb`.
 
 ## Implementation Order
 
@@ -65,6 +66,15 @@ Linux, and the Linux-only keyring binary in it is never loaded.
 - [x] 5. README: Claude Desktop install section.
 - [x] 6. Manual test in Desktop Chat and a local Cowork session (user).
       _result: installed from `build/itop.mcpb`; the user confirmed it works in Chat and Cowork._
+
+- [x] 7. Automate releases with release-please, set up as in
+      `isw-kudos/renovate-dashboard`: `release-please-config.json`,
+      `.release-please-manifest.json`, `release-please.yml` (HUDDO_DEVOPS App
+      token), `pr-title.yml`. `release.yml` now uploads to the existing release.
+      `src/server.ts` carries an `x-release-please-version` marker.
+      _deviation: added after review. The first plan had only a manual tag push._
+- [ ] 8. Org admin: give `itop-mcp` access to the HUDDO_DEVOPS App (install on
+      the repo; `HUDDO_DEVOPS_GITHUB_APP_ID` variable and private-key secret).
 
 ## Verification
 
@@ -89,5 +99,11 @@ Chat for "my open iTop tickets".
 - Not documented: where Desktop stores `sensitive` values. Anthropic's spec only
   says "store securely".
 - Updates are manual: install the newer `.mcpb` from the latest release.
+- Rejected: semantic-release. It does not write the version back to
+  `package.json` without pushing to protected `main`, and the bundle takes its
+  version from `package.json`. It also releases on every merge, with no release
+  PR to review.
+- The manifest starts empty with `initial-version: 0.1.0`, so the first release
+  is `v0.1.0`.
 - The skill that ships with the Huddo plugins has no `.mcpb` equivalent. If the
   model needs usage guidance, add MCP server `instructions` in `src/server.ts`.

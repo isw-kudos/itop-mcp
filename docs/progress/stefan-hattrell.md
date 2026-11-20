@@ -9,15 +9,18 @@
 - CI packs the bundle on every run. A `v*` tag runs `release.yml`, which attaches `itop.mcpb` to a GitHub release.
 - Plan: `docs/plans/2026-11-20-mcpb-desktop-extension.md`.
 - Installed the extension in Claude Desktop: it works in Chat and in Cowork.
+- Automated releases with release-please (same setup as renovate-dashboard) and added a PR title check.
 
 ### Decisions
 
 - `.mcpb`, not a Huddo-style plugin marketplace. Desktop Chat loads only remote MCP servers from plugins, and Cowork does not prompt for plugin settings.
 - Production install with `node-linker=hoisted`, not an esbuild bundle: no new build dependency.
+- release-please, not semantic-release: it bumps `package.json` through a reviewed release PR, and the bundle reads its version from there.
 
 ### Next Steps
 
-- After merge, tag `v0.1.0` (or bump the version) to publish the first release.
+- Org admin: give the repo access to the HUDDO_DEVOPS GitHub App (app install, `HUDDO_DEVOPS_GITHUB_APP_ID` variable, private-key secret). Until then release-please fails on `main`.
+- Then merge the first release PR to publish `v0.1.0`.
 
 ## 2026-11-19
 
