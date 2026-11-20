@@ -16,7 +16,9 @@
       "!**/generated",
       "!**/.turbo",
       "!**/*.tsbuildinfo",
-      "!**/*.svg"
+      "!**/*.svg",
+      "!CHANGELOG.md",
+      "!.release-please-manifest.json"
     ]
   },
   "formatter": {
