@@ -1,0 +1,56 @@
+{
+  "$schema": "../node_modules/@anthropic-ai/mcpb/dist/mcpb-manifest-v0.3.schema.json",
+  "manifest_version": "0.3",
+  "name": "itop",
+  "display_name": "iTop service desk",
+  "description": "Read and update tickets in the ISW iTop service desk.",
+  "long_description": "Search tickets with OQL, read a ticket with its logs, add log entries, create user requests, set fields, and run lifecycle steps (assign, resolve, close). Your iTop account needs the REST Services User profile.",
+  "author": { "name": "ISW" },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/isw-kudos/itop-mcp"
+  },
+  "homepage": "https://github.com/isw-kudos/itop-mcp",
+  "license": "UNLICENSED",
+  "keywords": ["itop", "service desk", "tickets", "itsm"],
+  "server": {
+    "type": "node",
+    "entry_point": "dist/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/dist/index.js"],
+      "env": {
+        "ITOP_URL": "${user_config.itop_url}",
+        "ITOP_USER": "${user_config.itop_user}",
+        "ITOP_PASSWORD": "${user_config.itop_password}"
+      }
+    }
+  },
+  "tools_generated": true,
+  "user_config": {
+    "itop_url": {
+      "type": "string",
+      "title": "iTop URL",
+      "description": "Base URL of the iTop instance.",
+      "default": "https://servicedesk.isw.net.au",
+      "required": true
+    },
+    "itop_user": {
+      "type": "string",
+      "title": "iTop login",
+      "description": "Your iTop login name.",
+      "required": true
+    },
+    "itop_password": {
+      "type": "string",
+      "title": "iTop password",
+      "description": "Your iTop password. For an LDAP account this is your domain password: update it here when it changes.",
+      "sensitive": true,
+      "required": true
+    }
+  },
+  "compatibility": {
+    "platforms": ["darwin", "win32"],
+    "runtimes": { "node": ">=22" }
+  }
+}

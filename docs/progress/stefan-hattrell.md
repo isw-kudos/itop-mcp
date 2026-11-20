@@ -1,18 +1,24 @@
 # Progress — stefan-hattrell
 
-## 2026-11-19
+## 2026-11-20
 
 ### Accomplished
 
-- `itop_add_log` failed with "not enough permissions for modifying data of class Ticket". Cause: `core/update` was sent with `class: "Ticket"`, and iTop 2.7.1 checks write rights on the class named in the request. `updateObject` now reads the object first and sends the write to its real class.
-- The login latch also fired on that permission error (both use code 1). It now fires only on login rejections, which iTop returns without an `objects` key.
-- Added `pnpm test` (node:test) and a CI step.
+- Claude Desktop Chat and Cowork did not see the server: they do not read Claude Code's MCP config. Added a Desktop extension build: `mcpb/manifest.json`, `scripts/pack-mcpb.sh`, `pnpm pack:mcpb` → `build/itop.mcpb`.
+- `config.ts` loads the keyring module only when `ITOP_PASSWORD` is unset. The extension passes the password from Desktop's settings.
+- CI packs the bundle on every run. A `v*` tag runs `release.yml`, which attaches `itop.mcpb` to a GitHub release.
+- Plan: `docs/plans/2026-11-20-mcpb-desktop-extension.md`.
+- Installed the extension in Claude Desktop: it works in Chat and in Cowork.
 
 ### Decisions
 
-- Tell a login rejection from an operation rejection by the reply shape (`objects` absent vs `null`), as `webservices/rest.php` and `RestResultWithObjects` in iTop 2.7.1 produce them. No message matching.
-- `itop_apply_stimulus` is unchanged: its `class` input only allows UserRequest and Incident.
+- `.mcpb`, not a Huddo-style plugin marketplace. Desktop Chat loads only remote MCP servers from plugins, and Cowork does not prompt for plugin settings.
+- Production install with `node-linker=hoisted`, not an esbuild bundle: no new build dependency.
 
 ### Next Steps
 
-- Live-test with a private log entry on a ticket the user picks, after approval.
+- After merge, tag `v0.1.0` (or bump the version) to publish the first release.
+
+## 2026-11-19
+
+Fixed `itop_add_log` permission errors: writes now go to the object's real class, and the login latch fires only on login rejections. Added `pnpm test`.

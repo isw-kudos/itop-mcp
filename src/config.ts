@@ -1,7 +1,5 @@
 import { z } from "zod";
 
-import { KEYCHAIN_SERVICE, readStoredPassword } from "./keyring.js";
-
 export class ConfigError extends Error {
   constructor(message: string) {
     super(message);
@@ -16,7 +14,10 @@ const zEnv = z.object({
 });
 
 // The OS keystore keeps the password out of MCP config files, which are plain JSON on disk.
-function resolvePassword(account: string): string {
+// Imported lazily: the Claude Desktop extension passes the password in the environment and
+// may hold no keyring binary for the user's platform, so loading it eagerly could crash.
+async function resolvePassword(account: string): Promise<string> {
+  const { KEYCHAIN_SERVICE, readStoredPassword } = await import("./keyring.js");
   let stored: string | null;
   try {
     stored = readStoredPassword(account);
@@ -42,5 +43,5 @@ export const config = Object.freeze({
     `${env.ITOP_URL.replace(/\/+$/, "")}/`,
   ).toString(),
   user: env.ITOP_USER,
-  password: env.ITOP_PASSWORD ?? resolvePassword(env.ITOP_USER),
+  password: env.ITOP_PASSWORD ?? (await resolvePassword(env.ITOP_USER)),
 });
