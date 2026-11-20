@@ -74,4 +74,14 @@ pnpm format
 pnpm pack:mcpb
 ```
 
-Releases are automatic. PRs are squash-merged, so each PR title must be a Conventional Commit (`feat: ...`, `fix: ...`). release-please keeps a release PR open on `main`. Merging it bumps the version, writes `CHANGELOG.md`, and creates the tag and GitHub release. The release workflow then attaches `itop.mcpb` to that release.
+## Release
+
+Versioning is [release-please](https://github.com/googleapis/release-please) (`release-please-config.json`, `release-type: node`):
+
+1. PRs are squash-merged with the PR title as the commit message, so each PR **title** must be a Conventional Commit (`feat: ...`, `fix(config): ...`). The `PR Title` check enforces it, and `main` requires it and `check` to pass. `feat` bumps the minor version and `fix` the patch. While the version is `0.x`, a breaking change (`feat!:`) bumps the minor. `chore`, `ci` and `docs` cut no release. The first release is `v0.1.0` (`initial-version`).
+2. release-please keeps one release PR open on `main`. Merging it bumps `package.json` and the version in `src/server.ts`, updates `CHANGELOG.md`, tags `vX.Y.Z`, and creates the GitHub release.
+3. The tag push runs `release.yml`, which builds `itop.mcpb` and attaches it to that release.
+
+release-please runs as the org's HUDDO_DEVOPS GitHub App, because tags and PRs made with `GITHUB_TOKEN` trigger no workflows. It needs the `HUDDO_DEVOPS_GITHUB_APP_ID` variable and the `HUDDO_DEVOPS_GITHUB_APP_PRIVATE_KEY` secret. Both are org-level and shared only with selected repos, so this repo must be on their list.
+
+Biome does not check `CHANGELOG.md` or `.release-please-manifest.json`: release-please writes them in its own format.
