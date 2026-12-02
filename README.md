@@ -62,7 +62,7 @@ To store the password without an interactive prompt (for example in a script), p
 printf '%s' "$ITOP_PW" | node dist/index.js set-password <itop-login>
 ```
 
-`ITOP_PASSWORD` in the environment overrides the keystore if set. See `.env.example` for all settings.
+`ITOP_URL` must be an `https://` URL, because the server sends the password with every call. The server also does not follow redirects. `ITOP_PASSWORD` in the environment overrides the keystore if set. See `.env.example` for all settings.
 
 ## Development
 

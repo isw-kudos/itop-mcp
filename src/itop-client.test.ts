@@ -8,6 +8,7 @@ process.env.ITOP_PASSWORD = "test-password";
 type ItopClient = typeof import("./itop-client.js");
 
 const sentOperations: Record<string, unknown>[] = [];
+const sentRequests: (RequestInit | undefined)[] = [];
 let queuedReplies: unknown[] = [];
 const realFetch = globalThis.fetch;
 let moduleInstance = 0;
@@ -20,8 +21,10 @@ function loadClient(): Promise<ItopClient> {
 
 beforeEach(() => {
   sentOperations.length = 0;
+  sentRequests.length = 0;
   queuedReplies = [];
   globalThis.fetch = async (_url, init) => {
+    sentRequests.push(init);
     const body = new URLSearchParams(String(init?.body));
     sentOperations.push(JSON.parse(body.get("json_data") ?? "{}"));
     const reply = queuedReplies.shift();
@@ -103,6 +106,14 @@ test("a refused write does not block later calls", async () => {
   );
   await getObjects("Ticket", 15288, "ref");
   assert.equal(sentOperations.length, 3);
+});
+
+test("requests do not follow redirects", async () => {
+  const { getObjects } = await loadClient();
+  queuedReplies = [foundUserRequest];
+
+  await getObjects("Ticket", 15288, "ref");
+  assert.equal(sentRequests[0]?.redirect, "manual");
 });
 
 test("a rejected login blocks later calls without calling iTop", async () => {

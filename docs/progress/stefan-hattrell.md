@@ -6,6 +6,7 @@
 
 - Security audit before making the repo public. No secrets in the code, the full git history, the Actions logs, or the PR text.
 - `ITOP_URL` now accepts `https` only: every REST call sends the password in the request body.
+- REST calls use `redirect: "manual"`: `fetch` re-sent the password to the `Location` of a 307/308, even an `http://` one.
 - Added `SECURITY.md` (private reporting through GitHub).
 - Deleted the merged branches `chore/add-ci-workflow` and `claude/mcp-desktop-plugin-b03073`.
 

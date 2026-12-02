@@ -31,7 +31,7 @@
     "itop_url": {
       "type": "string",
       "title": "iTop URL",
-      "description": "Base URL of the iTop instance.",
+      "description": "Base URL of the iTop instance. Must start with https://.",
       "default": "https://servicedesk.isw.net.au",
       "required": true
     },
