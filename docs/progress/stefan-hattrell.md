@@ -1,26 +1,28 @@
 # Progress — stefan-hattrell
 
-## 2026-11-20
+## 2026-12-03
 
 ### Accomplished
 
-- Claude Desktop Chat and Cowork did not see the server: they do not read Claude Code's MCP config. Added a Desktop extension build: `mcpb/manifest.json`, `scripts/pack-mcpb.sh`, `pnpm pack:mcpb` → `build/itop.mcpb`.
-- `config.ts` loads the keyring module only when `ITOP_PASSWORD` is unset. The extension passes the password from Desktop's settings.
-- CI packs the bundle on every run. A `v*` tag runs `release.yml`, which attaches `itop.mcpb` to a GitHub release.
-- Plan: `docs/plans/2026-11-20-mcpb-desktop-extension.md`.
-- Installed the extension in Claude Desktop: it works in Chat and in Cowork.
-- Automated releases with release-please (same setup as renovate-dashboard) and added a PR title check.
+- Security audit before making the repo public. No secrets in the code, the full git history, the Actions logs, or the PR text.
+- `ITOP_URL` now accepts `https` only: every REST call sends the password in the request body.
+- Added `SECURITY.md` (private reporting through GitHub).
+- Deleted the merged branches `chore/add-ci-workflow` and `claude/mcp-desktop-plugin-b03073`.
 
 ### Decisions
 
-- `.mcpb`, not a Huddo-style plugin marketplace. Desktop Chat loads only remote MCP servers from plugins, and Cowork does not prompt for plugin settings.
-- Production install with `node-linker=hoisted`, not an esbuild bundle: no new build dependency.
-- release-please, not semantic-release: it bumps `package.json` through a reviewed release PR, and the bundle reads its version from there.
+- Kept `servicedesk.isw.net.au` and the iTop version in the docs for now. Whether to replace them before going public is open.
 
 ### Next Steps
 
-- Org admin: give the repo access to the HUDDO_DEVOPS GitHub App (app install, `HUDDO_DEVOPS_GITHUB_APP_ID` variable, private-key secret). Until then release-please fails on `main`.
-- Then merge the first release PR to publish `v0.1.0`.
+- Choose a license (now `UNLICENSED`, no LICENSE file).
+- Repo admin: set default workflow permissions to read, stop Actions from approving PRs, require SHA pinning, and require approval for external contributors' workflow runs.
+- Repo admin: turn on secret scanning, push protection, Dependabot alerts, and private vulnerability reporting (`SECURITY.md` depends on it).
+- Decide on the iTop hostname and version in the README, `.env.example` and `mcpb/manifest.json`, and on the ticket ref in PR #8's text.
+
+## 2026-11-20
+
+Added the Claude Desktop extension (`.mcpb`), packed in CI and attached to releases, and automated releases with release-please plus a PR title check.
 
 ## 2026-11-19
 
