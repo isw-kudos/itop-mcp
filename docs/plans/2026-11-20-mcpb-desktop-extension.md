@@ -43,8 +43,7 @@ Linux, and the Linux-only keyring binary in it is never loaded.
 ## Key interfaces
 
 - `mcpb/manifest.json` — MCPB manifest 0.3, `server.type: "node"`,
-  `entry_point: "dist/index.js"`, `user_config` keys `itop_url` (default
-  `https://servicedesk.isw.net.au`), `itop_user`, `itop_password` (sensitive).
+  `entry_point: "dist/index.js"`, `user_config` keys `itop_url`, `itop_user`, `itop_password` (sensitive).
 - `pnpm pack:mcpb` → `build/itop.mcpb`.
 - Release: release-please (`.github/workflows/release-please.yml`) opens a release
   PR; merging it tags `vX.Y.Z` and creates the GitHub release. The tag runs

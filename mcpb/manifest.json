@@ -11,7 +11,7 @@
     "url": "https://github.com/isw-kudos/itop-mcp"
   },
   "homepage": "https://github.com/isw-kudos/itop-mcp",
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
   "keywords": ["itop", "service desk", "tickets", "itsm"],
   "server": {
     "type": "node",
@@ -31,8 +31,7 @@
     "itop_url": {
       "type": "string",
       "title": "iTop URL",
-      "description": "Base URL of the iTop instance.",
-      "default": "https://servicedesk.isw.net.au",
+      "description": "Base URL of the iTop instance. Must start with https://.",
       "required": true
     },
     "itop_user": {

@@ -8,7 +8,11 @@ export class ConfigError extends Error {
 }
 
 const zEnv = z.object({
-  ITOP_URL: z.url({ protocol: /^https?$/ }),
+  // https only: every REST call sends the password in the request body.
+  ITOP_URL: z.url({
+    protocol: /^https$/,
+    error: "ITOP_URL must be an https:// URL",
+  }),
   ITOP_USER: z.string().min(1),
   ITOP_PASSWORD: z.string().min(1).optional(),
 });

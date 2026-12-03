@@ -1,6 +1,6 @@
 # itop-mcp
 
-Stdio MCP server that exposes the ISW iTop 2.7.1 service desk REST API (`/webservices/rest.php`) as Claude tools. Single package, TypeScript, no database, runs locally.
+Stdio MCP server that exposes the iTop service desk REST API (`/webservices/rest.php`) as Claude tools. Single package, TypeScript, no database, runs locally.
 
 | Path                 | Purpose                                                                                       |
 | -------------------- | --------------------------------------------------------------------------------------------- |

@@ -1,6 +1,6 @@
 # itop-mcp
 
-A stdio MCP server for the ISW iTop service desk (iTop 2.7.1). It calls the iTop REST API at `/webservices/rest.php`.
+A stdio MCP server for an iTop service desk. It calls the iTop REST API at `/webservices/rest.php`.
 
 ## Tools
 
@@ -28,7 +28,7 @@ Claude Desktop does not read Claude Code's MCP config. Install the server there 
 
 1. Download `itop.mcpb` from the [latest release](https://github.com/isw-kudos/itop-mcp/releases/latest), or build it with `pnpm install && pnpm pack:mcpb` (output: `build/itop.mcpb`).
 2. Double-click `itop.mcpb`, or drag it onto Claude Desktop > Settings > Extensions.
-3. Enter your iTop login and password. The URL defaults to `https://servicedesk.isw.net.au`.
+3. Enter your iTop URL, login and password.
 
 Desktop runs the extension with its built-in Node.js, so no other install is needed. The extension takes the password from Desktop's settings, not from the OS keystore. To change the password, open Settings > Extensions > iTop service desk. To update, install the `.mcpb` from a newer release.
 
@@ -53,7 +53,7 @@ Desktop runs the extension with its built-in Node.js, so no other install is nee
 3. Register the server with Claude Code:
 
    ```bash
-   claude mcp add itop --scope user -e ITOP_URL=https://servicedesk.isw.net.au -e ITOP_USER=<itop-login> -- node /absolute/path/to/itop-mcp/dist/index.js
+   claude mcp add itop --scope user -e ITOP_URL=https://<itop-host> -e ITOP_USER=<itop-login> -- node /absolute/path/to/itop-mcp/dist/index.js
    ```
 
 To store the password without an interactive prompt (for example in a script), pipe it in — mind your shell history:
@@ -62,7 +62,7 @@ To store the password without an interactive prompt (for example in a script), p
 printf '%s' "$ITOP_PW" | node dist/index.js set-password <itop-login>
 ```
 
-`ITOP_PASSWORD` in the environment overrides the keystore if set. See `.env.example` for all settings.
+`ITOP_URL` must be an `https://` URL, because the server sends the password with every call. The server also does not follow redirects. `ITOP_PASSWORD` in the environment overrides the keystore if set. See `.env.example` for all settings.
 
 ## Development
 
@@ -85,3 +85,7 @@ Versioning is [release-please](https://github.com/googleapis/release-please) (`r
 release-please runs as the org's HUDDO_DEVOPS GitHub App, because tags and PRs made with `GITHUB_TOKEN` trigger no workflows. It needs the `HUDDO_DEVOPS_GITHUB_APP_ID` variable and the `HUDDO_DEVOPS_GITHUB_APP_PRIVATE_KEY` secret. Both are org-level and shared only with selected repos, so this repo must be on their list.
 
 Biome does not check `CHANGELOG.md` or `.release-please-manifest.json`: release-please writes them in its own format.
+
+## License
+
+[Apache License 2.0](LICENSE).

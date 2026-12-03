@@ -108,6 +108,9 @@ async function sendToItop(
   const response = await fetch(config.restUrl, {
     method: "POST",
     body,
+    // fetch re-posts the body, password included, on a 307/308 even to an http:// Location.
+    // A 3xx then fails as a non-ok response.
+    redirect: "manual",
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
   if (!response.ok) {
