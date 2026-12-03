@@ -11,7 +11,7 @@
     "test": "tsc && node --test \"dist/**/*.test.js\"",
     "pack:mcpb": "pnpm build && sh scripts/pack-mcpb.sh"
   },
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
   "devEngines": {
     "packageManager": {
       "name": "pnpm",

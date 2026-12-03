@@ -85,3 +85,7 @@ Versioning is [release-please](https://github.com/googleapis/release-please) (`r
 release-please runs as the org's HUDDO_DEVOPS GitHub App, because tags and PRs made with `GITHUB_TOKEN` trigger no workflows. It needs the `HUDDO_DEVOPS_GITHUB_APP_ID` variable and the `HUDDO_DEVOPS_GITHUB_APP_PRIVATE_KEY` secret. Both are org-level and shared only with selected repos, so this repo must be on their list.
 
 Biome does not check `CHANGELOG.md` or `.release-please-manifest.json`: release-please writes them in its own format.
+
+## License
+
+[Apache License 2.0](LICENSE).

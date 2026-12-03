@@ -11,7 +11,7 @@
     "url": "https://github.com/isw-kudos/itop-mcp"
   },
   "homepage": "https://github.com/isw-kudos/itop-mcp",
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
   "keywords": ["itop", "service desk", "tickets", "itsm"],
   "server": {
     "type": "node",
