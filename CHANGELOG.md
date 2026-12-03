@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/isw-kudos/itop-mcp/compare/v0.1.0...v0.1.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* require https for the iTop URL and add a security policy ([#18](https://github.com/isw-kudos/itop-mcp/issues/18)) ([ed8ef6d](https://github.com/isw-kudos/itop-mcp/commit/ed8ef6da11a4e1cdd52d707cb4e30e6faf725e2b))
+
 ## 0.1.0 (2026-11-20)
 
 
