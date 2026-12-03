@@ -7,7 +7,8 @@ stage=build/mcpb
 rm -rf "$stage" build/itop.mcpb
 mkdir -p "$stage"
 
-cp package.json pnpm-lock.yaml "$stage/"
+# Apache-2.0 section 4: a redistribution carries LICENSE and NOTICE.
+cp package.json pnpm-lock.yaml LICENSE NOTICE "$stage/"
 cp -R dist "$stage/dist"
 find "$stage/dist" -name '*.test.js' -delete
 
