@@ -41,12 +41,12 @@ const foundUserRequest = {
   code: 0,
   message: "Found: 1",
   objects: {
-    "UserRequest::15288": {
+    "UserRequest::123": {
       code: 0,
       message: "",
       class: "UserRequest",
-      key: "15288",
-      fields: { friendlyname: "R-015307" },
+      key: "123",
+      fields: { friendlyname: "R-000123" },
     },
   },
 };
@@ -68,7 +68,7 @@ test("updateObject sends the write to the object's real class", async () => {
 
   await updateObject(
     "Ticket",
-    { ref: "R-015307" },
+    { ref: "R-000123" },
     { private_log: { add_item: { message: "note" } } },
     "ref",
   );
@@ -76,13 +76,13 @@ test("updateObject sends the write to the object's real class", async () => {
   assert.deepEqual(sentOperations[0], {
     operation: "core/get",
     class: "Ticket",
-    key: { ref: "R-015307" },
+    key: { ref: "R-000123" },
     output_fields: "friendlyname",
     limit: 2,
   });
   assert.equal(sentOperations[1]?.operation, "core/update");
   assert.equal(sentOperations[1]?.class, "UserRequest");
-  assert.equal(sentOperations[1]?.key, "15288");
+  assert.equal(sentOperations[1]?.key, "123");
 });
 
 test("updateObject does not write when the key matches no object", async () => {
@@ -101,10 +101,10 @@ test("a refused write does not block later calls", async () => {
   queuedReplies = [foundUserRequest, writeNotAllowed, foundUserRequest];
 
   await assert.rejects(
-    updateObject("Ticket", 15288, { title: "x" }, "ref"),
+    updateObject("Ticket", 123, { title: "x" }, "ref"),
     ItopApiError,
   );
-  await getObjects("Ticket", 15288, "ref");
+  await getObjects("Ticket", 123, "ref");
   assert.equal(sentOperations.length, 3);
 });
 
@@ -112,7 +112,7 @@ test("requests do not follow redirects", async () => {
   const { getObjects } = await loadClient();
   queuedReplies = [foundUserRequest];
 
-  await getObjects("Ticket", 15288, "ref");
+  await getObjects("Ticket", 123, "ref");
   assert.equal(sentRequests[0]?.redirect, "manual");
 });
 
