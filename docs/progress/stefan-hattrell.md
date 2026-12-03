@@ -16,10 +16,7 @@
 
 ### Next Steps
 
-- Choose a license (now `UNLICENSED`, no LICENSE file).
-- Repo admin: set default workflow permissions to read, stop Actions from approving PRs, require SHA pinning, and require approval for external contributors' workflow runs.
-- Repo admin: turn on secret scanning, push protection, Dependabot alerts, and private vulnerability reporting (`SECURITY.md` depends on it).
-- Decide on the iTop hostname and version in the README, `.env.example` and `mcpb/manifest.json`, and on the ticket ref in PR #8's text.
+- Finish the "before the repo goes public" checklist in PR #18.
 
 ## 2026-11-20
 
