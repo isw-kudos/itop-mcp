@@ -12,7 +12,7 @@
 
 ### Decisions
 
-- Kept `servicedesk.isw.net.au` and the iTop version in the docs for now. Whether to replace them before going public is open.
+- Replaced the iTop hostname and version in the docs with placeholders before going public. The Desktop extension has no default URL now. Git history still holds both.
 
 ### Next Steps
 
